@@ -1,0 +1,42 @@
+{
+  "LinearRegression": {
+    "best_params": {},
+    "cv_rmse": 37.87171200267747,
+    "fold_rmse": [
+      44.10371048526695,
+      35.3770621111076,
+      34.13436341165786
+    ]
+  },
+  "RandomForest": {
+    "best_params": {
+      "n_estimators": 200,
+      "min_samples_leaf": 1,
+      "max_samples": 0.5,
+      "max_features": 0.33,
+      "max_depth": 18
+    },
+    "cv_rmse": 34.177938212075354,
+    "fold_rmse": [
+      37.965663167954595,
+      34.18396809465786,
+      30.38418337361361
+    ]
+  },
+  "XGBoost": {
+    "best_params": {
+      "subsample": 1.0,
+      "n_estimators": 600,
+      "min_child_weight": 5,
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "colsample_bytree": 0.8
+    },
+    "cv_rmse": 33.386130360609876,
+    "fold_rmse": [
+      35.821683282113675,
+      34.85341443885914,
+      29.48329336085682
+    ]
+  }
+}

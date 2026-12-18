@@ -1,0 +1,21 @@
+import pandas as pd, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+p=pd.read_parquet('panel.parquet')
+print(p.groupby('store_id').agg(series=('item_id','nunique'),days=('date','nunique'),mean_qty=('quantity','mean'),cv=('quantity',lambda x: x.std()/x.mean())).round(2))
+print('Top departments:'); print(p.drop_duplicates(['store_id','item_id']).dept_name.value_counts().head(8))
+dow=p.groupby('dayofweek').quantity.mean(); print('DOW mean qty:'); print((dow/dow.mean()).round(3))
+m=p.groupby('month').quantity.mean(); print('Month index:'); print((m/m.mean()).round(3))
+# promo uplift within series
+r=p.groupby(['store_id','item_id','is_promo']).quantity.mean().unstack().dropna()
+up=(r[1]/r[0]-1); print('Series with promo days:',len(up),' median uplift %.1f%%  mean %.1f%%'%(up.median()*100,up.mean()*100))
+print('Holiday vs normal:', p.groupby('is_holiday').quantity.mean().round(2).to_dict())
+print('Correlation qty~lag1 %.3f lag7 %.3f roll7 %.3f'%(p.quantity.corr(p.lag_1),p.quantity.corr(p.lag_7),p.quantity.corr(p.roll_mean_7)))
+# figures
+fig,ax=plt.subplots(figsize=(9,3.6))
+w=p.set_index('date').groupby('store_id').quantity.resample('W').sum().unstack(0)
+for c in w: ax.plot(w.index,w[c],label=f'Store {c}')
+ax.set_title('Weekly units sold, 200 modelled series by store'); ax.set_ylabel('Units'); ax.legend(); ax.grid(alpha=.3)
+plt.tight_layout(); plt.savefig('fig4_1_weekly.png',dpi=200)
+fig,ax=plt.subplots(1,2,figsize=(9,3.4))
+(dow/dow.mean()).plot.bar(ax=ax[0],color='#3b6ea5'); ax[0].set_xticklabels(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],rotation=0); ax[0].axhline(1,color='k',lw=.8); ax[0].set_title('Day-of-week demand index')
+ax[1].hist(up.clip(-1,3)*100,bins=30,color='#c0504d'); ax[1].set_title('Promotional uplift per series (%)'); ax[1].set_xlabel('% change in mean daily units')
+plt.tight_layout(); plt.savefig('fig4_2_patterns.png',dpi=200)
